@@ -24,12 +24,13 @@ RUN apk add --no-cache \
     unzip \
     bash
 
-# Alpine 3.23's distro nodejs is 24.18.1, which satisfies tsdown's
-# ^22.18.0 || ^24.11.0 || >=26.0.0 engine requirement. nodejs-current is avoided
-# because the npm distro package hard-depends on nodejs and nodejs-current
-# bundles no npm (only corepack).
-# Pinned so a base-image drift to a lower Node version fails loudly here.
-RUN apk add --no-cache nodejs=24.18.1-r0 npm
+# Alpine 3.23's distro nodejs satisfies tsdown's ^22.18.0 || ^24.11.0 || >=26.0.0
+# engine requirement, and the check below fails loudly if drift lands outside it.
+# No version pin: branch repos keep one nodejs version and purge it on security
+# updates, so exact pins break within weeks (24.18.1 -> 24.22.3 -> 24.24.0 here in
+# three months). nodejs-current is avoided because the npm distro package
+# hard-depends on nodejs and bundles no npm (only corepack).
+RUN apk add --no-cache nodejs npm
 
 # Fail fast if a future base-image change drops Node outside the range
 # tsdown accepts; without this, the drift surfaces as a pnpm build error.
